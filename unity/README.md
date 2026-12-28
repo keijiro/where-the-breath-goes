@@ -4,12 +4,14 @@
 [15 枚の原画](Assets/Plates) を、歌声（VOICEVOX:四国めたん）に合わせて切り替えます。
 各カットの[生成プロンプト](Docs/Prompts.md)も収録しています。
 
-## 再生と書き出し
+## プレビュー
 
 Unity 6000.7.1f1 で `unity/` をプロジェクトとして開き、
 [Assets/Main.unity](Assets/Main.unity) を読み込みます。
 編集時は Hierarchy の **Music Video** を選び、Film の **Preview** を動かすと
-Game ビューで任意の秒数を確認できます。Play で曲の冒頭から再生します。
+Game ビューで任意の秒数を確認できます。Play で同梱の
+[歌入り MP3](Assets/Film/where-the-breath-goes.mp3) を冒頭から再生します。
+プレビューには Studio のセットアップは不要です。
 
 | キー | 操作 |
 | --- | --- |
@@ -17,15 +19,28 @@ Game ビューで任意の秒数を確認できます。Play で曲の冒頭か�
 | ← / → | 5 秒戻る・進む |
 | Home | 先頭へ移動 |
 
-編集モードで **Film → Export MP4** を選ぶと、映像を 1920 × 1080、30 fps で
-書き出します。保存先の初期値は `Recordings` です。書き出しには libx264 と AAC が
-使える FFmpeg が必要です。再生には Unity プロジェクト内のファイルだけを使います。
+## MP4 の書き出し
 
-## 音源の更新
+初回は [Studio のセットアップ](../studio/README.md#セットアップ)を済ませ、
+`studio/` で次のコマンドを実行します。楽曲を変更したときも再実行してください。
 
-再生と書き出しには同梱の [歌入り MP3](Assets/Film/where-the-breath-goes.mp3) を使います。
-[Studio](../studio/README.md) で曲を再生成したら、`unity/` で次のコマンドを実行し、
-上書きを承認します。音声は歌入り WAV から 256 kbps（CBR）でエンコードし、
+```sh
+.venv/bin/python -m studio.build songs/where_breath_goes
+```
+
+Unity で `Assets/Main.unity` を開き、編集モードで **Film → Export MP4** を選びます。
+保存先の初期値は `Recordings` です。書き出しには libx264 と AAC が使える FFmpeg が必要です。
+
+音声には `studio/dist/where-the-breath-goes.wav` を直接使います。
+WAV を `Assets/` にコピーする必要はありません。WAV がない場合は生成手順を表示し、
+書き出しを中止します。映像は 1920 × 1080、30 fps で WAV の長さに合わせ、
+音声は AAC 320 kbps にエンコードします。
+
+## プレビュー用 MP3 の更新
+
+Studio で再生成した曲をプレビューにも反映する場合は、`unity/` で次のコマンドを実行し、
+上書きを承認します。MP4 の書き出しだけならこの手順は不要です。
+音声は歌入り WAV から 256 kbps（CBR）でエンコードし、
 タイトルや歌唱クレジットは Studio の MP3 から引き継ぎます。
 
 ```sh

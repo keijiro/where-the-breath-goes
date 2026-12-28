@@ -24,7 +24,10 @@
 
 WAV は 48 kHz / 24 bit ステレオ、MP3 は 320 kbps です。MIDI には歌声やミックス処理は含まれません。
 歌入り MP3 のコメントには VOICEVOX のクレジットを入れています。
-曲の変更を映像に反映するには、[Unity 側の音源を更新](../unity/README.md#音源の更新)してください。
+
+[Unity での MP4 書き出し](../unity/README.md#mp4-の書き出し)には、上で生成した
+歌入りの `dist/where-the-breath-goes.wav` をそのまま使います。
+Unity での再生にも変更を反映する場合は、[プレビュー用 MP3 を更新](../unity/README.md#プレビュー用-mp3-の更新)してください。
 
 ## GS 音色の選び方
 

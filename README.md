@@ -9,5 +9,9 @@
 - [unity/](unity/README.md) — Unity 6000.7.1f1 で映像を再生・編集し、MP4 に書き出せます。
 - [studio/](studio/README.md) — Python で記述した譜面から歌声と伴奏を合成し、WAV・MP3・MIDI を書き出せます。
 
-Unity プロジェクトには Studio で制作した [歌入り MP3](unity/Assets/Film/where-the-breath-goes.mp3)
-を同梱しています。再生や動画の書き出しに Studio のセットアップは不要です。
+クローン後すぐに、Unity に同梱の [歌入り MP3](unity/Assets/Film/where-the-breath-goes.mp3)
+で再生・編集できます。プレビューに Studio のセットアップは不要です。
+
+最終動画を書き出すには、先に [Studio で楽曲をレンダリング](studio/README.md#レンダリング)し、
+歌入りの `studio/dist/where-the-breath-goes.wav` を生成します。その後、Unity で
+[Film → Export MP4](unity/README.md#mp4-の書き出し) を選びます。

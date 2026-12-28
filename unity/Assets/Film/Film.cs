@@ -16,20 +16,21 @@ public sealed class Film : MonoBehaviour
     [SerializeField] TextAsset _lyrics = null;
     [SerializeField, HideInInspector] Shader _shader = null;
 
-    public AudioClip Master => _song.clip;
     public RenderTexture Frame { get; private set; }
+
+    AudioClip PreviewClip => _song.clip;
 
     // Unity 6000.7 imports the full MP3 frames. Against the WAV, all six
     // waveform checks put the start 2257 samples late, with 471 left at
-    // the tail. FFmpeg trims both. Skip them only on the padded decode.
+    // the tail. Skip them only on the padded decode.
     const int LeadIn = 2257;
     const int Tail = 471;
-    bool HasPadding => Master.samples == 14468696 + LeadIn + Tail;
+    bool HasPadding => PreviewClip.samples == 14468696 + LeadIn + Tail;
     int FirstSample => HasPadding ? LeadIn : 0;
-    public int SampleCount => Master.samples - (HasPadding ? LeadIn + Tail : 0);
-    float Duration => (float)SampleCount / Master.frequency;
+    int SampleCount => PreviewClip.samples - (HasPadding ? LeadIn + Tail : 0);
+    float Duration => (float)SampleCount / PreviewClip.frequency;
     public float Position => (float)Mathf.Clamp(_song.timeSamples - FirstSample, 0, SampleCount)
-                             / Master.frequency;
+                             / PreviewClip.frequency;
 
     Material _paint;
     Texture2D[] _ordered;
@@ -81,7 +82,7 @@ public sealed class Film : MonoBehaviour
     {
         _ended = false;
         if (!_song.isPlaying && !_paused) _song.Play();
-        var sample = Mathf.RoundToInt(seconds * Master.frequency);
+        var sample = Mathf.RoundToInt(seconds * PreviewClip.frequency);
         _song.timeSamples = FirstSample + Mathf.Clamp(sample, 0, SampleCount - 1);
         Render(Position);
     }
