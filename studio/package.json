@@ -1,0 +1,7 @@
+{
+  "name": "agentic-music-studio",
+  "private": true,
+  "dependencies": {
+    "spessasynth_core": "4.4.16"
+  }
+}

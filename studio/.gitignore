@@ -1,0 +1,12 @@
+/.venv/
+/.uv-cache/
+/node_modules/
+__pycache__/
+*.pyc
+
+# Local instruments and voice models (see README.md).
+/soundfonts/*.sf2
+/voicevox/
+
+/build/
+/dist/
