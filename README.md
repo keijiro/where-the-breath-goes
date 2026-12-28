@@ -3,6 +3,13 @@
 夕暮れの湖畔から、雪の森、月明かりの差す氷の下、白鳥が渡る朝の空へ。
 凍った湖の一夜を 15 枚の水彩画でつないだリリックビデオです。
 
+**YouTube で見る**
+
+| [現在のバージョン](https://www.youtube.com/watch?v=niFD-90CbEA) | [初期バージョン](https://www.youtube.com/watch?v=AQLbxbwzL_8) |
+| --- | --- |
+| [![現在のバージョンのサムネイル](https://i.ytimg.com/vi/niFD-90CbEA/maxresdefault.jpg)](https://www.youtube.com/watch?v=niFD-90CbEA) | [![初期バージョンのサムネイル](https://i.ytimg.com/vi/AQLbxbwzL_8/maxresdefault.jpg)](https://www.youtube.com/watch?v=AQLbxbwzL_8) |
+| 冬の湖の風景を中心にした映像 | 四国めたんと、湖のほとりの回転木馬を描いた映像 |
+
 歌唱は **VOICEVOX:四国めたん**、作曲・プロデュースは Claude Opus 5.6、
 原画の生成は Codex です。
 
