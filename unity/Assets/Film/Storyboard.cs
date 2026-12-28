@@ -14,12 +14,14 @@ static class Storyboard
         public readonly bool Night;
         public readonly float Snow;
         public readonly float Dissolve;
+        public readonly float Mist;
 
         readonly Vector2 _anchor;
         readonly Vector2 _zoom;
 
         public Shot(string name, float start, float x, float y, bool vertical, bool night,
-                    float snow, float dissolve, float ax, float ay, float from, float to)
+                    float snow, float dissolve, float ax, float ay, float from, float to,
+                    float mist = 0)
         {
             Name = name;
             Start = start;
@@ -28,14 +30,14 @@ static class Storyboard
             Night = night;
             Snow = snow;
             Dissolve = dissolve;
+            Mist = mist;
             _anchor = new Vector2(ax, ay);
             _zoom = new Vector2(from, to);
         }
 
         public Vector4 Crop(Texture2D plate, float progress)
         {
-            // Pin the camera move to a point in the drawing. The carousel
-            // and the portrait can then keep their own centers in a dissolve.
+            // Keep each drawing's focal point fixed through the dissolve.
             var scale = 1 / Mathf.SmoothStep(_zoom.x, _zoom.y, progress);
             var aspect = (float)plate.width / plate.height * 9 / 16;
             var sx = scale * Mathf.Min(1, 1 / aspect);
@@ -44,26 +46,27 @@ static class Storyboard
         }
     }
 
-    // Text centers use 1080p page coordinates, camera anchors use bottom-left UV.
+    // Text centers use 1080p page coordinates. Anchors and the height of
+    // the mist bank use bottom-left UV, with zero for a clear view.
     [NoAutoStaticsCleanup]
     static readonly Shot[] Shots =
     {
-        // Painting       Cut      Type center    Vertical Night Snow Mix    Anchor     Zoom
-        new("Overture",     0,       552, 477,     false, false, .76f, 0,    .75f,.51f, 1, 1.087f),
-        new("Porcelain",   23.452f, 1420, 558,     true,  false, .77f, 2.6f, .28f,.74f, 1.11f, 1),
-        new("Reeds",       46.311f,  460, 405,     false, false, .54f, 1.8f, .67f,.65f, 1, 1.09f),
-        new("Rose",        57.741f,  469, 487,     false, false, .99f, 1.5f, .74f,.91f, 1.104f, 1),
-        new("BlueHour",    80.60f,     0,   0,     false, true,  .41f, 3.3f, .56f,.62f, 1.17f, 1),
-        new("Nocturne",    92.035f, 1330, 514,     true,  true,  .63f, 2.4f, .27f,.57f, 1, 1.14f),
-        new("Chime",      114.895f,  498, 610,     false, true,  .43f, 2,    .68f,.73f, 1.12f, 1),
-        new("Lanterns",   126.317f,  386, 428,     false, true,  .68f, 1.6f, .72f,.72f, 1, 1.086f),
-        new("Orbit",      149.168f, 1440, 503,     false, true,  .68f, 2.3f, .28f,.67f, 1.13f, 1),
-        new("Umbra",      172.029f,  958, 594,     true,  true,  .24f, 3,    .45f,.23f, 1, 1.19f),
-        new("Still",      194.898f,  394, 535,     true,  false, .26f, 2.7f, .74f,.56f, 1.17f, 1),
-        new("Daybreak",   217.741f, 1368, 508,     false, false, 1,    1.8f, .25f,.82f, 1, 1.09f),
-        new("Flight",     240.611f,  403, 441,     false, false, .79f, 2.5f, .81f,.60f, 1.11f, 1),
-        new("Home",       263.482f, 1450, 553,     false, false, .51f, 2.4f, .22f,.69f, 1, 1.066f),
-        new("Coda",       275.732f,  536, 465,     false, false, .45f, 2.7f, .73f,.51f, 1.15f, 1)
+        // Painting       Cut      Type center    Vertical Night Snow Mix    Anchor     Zoom        Mist
+        new("Overture",     0,       476, 408,     false, false, .43f, 0,    .67f,.35f, 1, 1.08f,   .35f),
+        new("Porcelain",   23.452f, 1385, 549,     true,  false, .21f, 2.6f, .22f,.58f, 1.14f, 1),
+        new("Reeds",       46.311f,  402, 504,     false, false, .65f, 1.8f, .46f,.79f, 1, 1.05f),
+        new("Rose",        57.741f,  478, 443,     false, false, .27f, 2.1f, .66f,.48f, 1.13f, 1,  .30f),
+        new("BlueHour",    80.60f,     0,   0,     false, true,  0,    3.3f, .92f,.91f, 1, 1.12f),
+        new("Nocturne",    92.035f, 1368, 537,     true,  true,  .58f, 2.6f, .16f,.61f, 1, 1.15f),
+        new("Chime",      114.895f,  475, 558,     false, true,  .36f, 2,    .76f,.60f, 1.06f, 1),
+        new("Lanterns",   126.317f,  465, 468,     false, true,  .12f, 2.1f, .67f,.47f, 1.14f, 1),
+        new("Orbit",      149.168f, 1372, 505,     false, true,  0,    2.8f, .18f,.83f, 1, 1.11f),
+        new("Umbra",      172.029f,  960, 605,     true,  true,  0,    3,    .52f,.94f, 1.07f, 1),
+        new("Still",      194.898f,  473, 548,     true,  false, .09f, 3,    .60f,.36f, 1, 1.13f),
+        new("Daybreak",   217.741f, 1422, 480,     false, false, .63f, 1.8f, .16f,.68f, 1.12f, 1),
+        new("Flight",     240.611f,  495, 442,     false, false, 0,    2.5f, .80f,.76f, 1.14f, 1,  .31f),
+        new("Home",       263.482f, 1400, 509,     false, false, 0,    2.4f, .30f,.29f, 1, 1.09f),
+        new("Coda",       275.732f,  521, 441,     false, false, 0,    2.7f, .65f,.37f, 1.13f, 1,  .43f)
     };
 
     public static float Ease(float a, float b, float t)
@@ -110,6 +113,7 @@ static class Storyboard
         material.SetTexture("_To", plates[j]);
         material.SetVector("_FromRect", Crop(plates, i, time));
         material.SetVector("_ToRect", Crop(plates, j, time));
+        material.SetVector("_Mist", new Vector2(Shots[i].Mist, shot.Mist));
         material.SetFloat("_Mix", mix);
         material.SetFloat("_Seconds", time);
         material.SetFloat("_Snow", Mathf.Lerp(Shots[i].Snow, shot.Snow, mix));

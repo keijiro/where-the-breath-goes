@@ -92,7 +92,8 @@ sealed class Lettering
 
     void Title(Vector2 p, float time)
     {
-        var a = Ease(14, 11.8f, time);
+        // Hold on the empty shore for a few bars before the first breath.
+        var a = Ease(15.8f, 12.8f, time);
         for (var i = 0; i < 5; i++)
         {
             var f = Ease(1.2f, 3.4f, time - .23f * i);
@@ -103,14 +104,6 @@ sealed class Lettering
         Ornament(p + new Vector2(0, -139), .38f, Rose, a * Ease(.8f, 2.9f, time));
         Stamp(p + new Vector2(0, 127), 1024, 832, 1024, 128, .51f, Rose,
               a * Ease(3.2f, 5.4f, time));
-
-        var b = Ease(14, 15.8f, time) * Ease(22.1f, 20.2f, time);
-        Stamp(p + new Vector2(0, -85), 1024, 960, 512, 128, .54f, Rose, b);
-        const string name = "四国めたん";
-        for (var i = 0; i < name.Length; i++)
-            Character(name[i], p + new Vector2((i - 2) * 90, 12), 68, Ink,
-                      b * Ease(14, 15.8f, time - .16f * i));
-        Ornament(p + new Vector2(0, 116), .29f, Rose, b);
     }
 
     static void Credits(Vector2 p, float time)
@@ -128,7 +121,7 @@ sealed class Lettering
         var ink = shot.Night ? Pearl : Ink;
         var accent = shot.Night ? Gold : Rose;
         var axis = vertical ? Vector2.up : Vector2.right;
-        // Leave the old margin before the next portrait takes its place.
+        // Clear the old margin before the next painting fills it.
         // In the quick pre-chorus let even the last word reach full opacity.
         var next = ShotAt(page.End);
         var clear = page.End - (next.Start > shot.Start ? .34f * next.Dissolve : .27f);
@@ -177,7 +170,7 @@ sealed class Lettering
         GL.LoadPixelMatrix(0, 1920, 1080, 0);
         paint.SetPass(1);
         GL.Begin(GL.QUADS);
-        if (time < 23) Title(shot.Text, time);
+        if (time < 15.8f) Title(shot.Text, time);
         if (time >= 288.5f) Credits(shot.Text, time);
         foreach (var page in _pages)
             if (page.Lines != null && time >= page.Start - .27f && time < page.End)

@@ -4,7 +4,7 @@ import AppKit
 // then play on machines without the Japanese fonts used to set the type.
 let folder = URL(fileURLWithPath: "Assets/Film")
 let lyrics = try String(contentsOf: folder.appendingPathComponent("Lyrics.txt"), encoding: .utf8)
-let glyphs = Set(lyrics.filter { $0.isLetter } + "息のゆくえ四国めたん").sorted()
+let glyphs = Set(lyrics.filter { $0.isLetter }).sorted()
 precondition(glyphs.count <= 96)
 
 let side = 2048
@@ -32,7 +32,6 @@ for (index, c) in glyphs.enumerated() {
 }
 
 printLine("Where the Breath Goes", "Baskerville-Italic", 78, 6, 1024, 832, 1024)
-printLine("V O C A L", "Baskerville", 52, 9, 1024, 960, 512)
 printLine("VOICEVOX:四国めたん", "HiraMinProN-W3", 80, 6, 1024, 1088, 1024)
 printLine("Composed & Produced by", "Baskerville-Italic", 64, 4, 1024, 1216, 1024)
 printLine("Claude Opus 5.6", "Baskerville", 84, 8, 1024, 1344, 1024)

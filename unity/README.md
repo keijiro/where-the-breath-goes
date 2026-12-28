@@ -1,8 +1,10 @@
 # 息のゆくえ — リリックビデオ
 
-[デザイン画](Docs/concept.png) を参照して Codex で生成した
-[15 枚の原画](Assets/Plates) を、歌声（VOICEVOX:四国めたん）に合わせて切り替えます。
-各カットの[生成プロンプト](Docs/Prompts.md)も収録しています。
+夕暮れの湖畔から氷に留まる羽、雪の枝で眠る小鳥、月夜の空へ。
+夜が明けると、再び白樺の岸に戻ります。
+歌声（VOICEVOX:四国めたん）に合わせて、Codex で生成した
+[15 枚の水彩画](Assets/Plates) を切り替えます。
+[歌詞を重ねた全カットの一覧](Docs/Scenes.jpg)と[生成プロンプト](Docs/Prompts.md)も収録しています。
 
 ## プレビュー
 
@@ -57,7 +59,8 @@ ffmpeg -i "$song.wav" -i "$song.mp3" -map 0:a -map_metadata 1 \
 0.600 秒を加えた値です。
 
 [Storyboard.cs](Assets/Film/Storyboard.cs) で絵の切り替え、カメラの寄り引き、
-文字の位置と組み方向を調整できます。画像名は拡張子を除いたファイル名に対応します。
+雪の量、靄の位置、文字の位置と組み方向を調整できます。
+画像名は拡張子を除いたファイル名に対応します。
 
 歌詞に新しい文字を追加したときは、macOS で `unity/` から
 `swift Tools/Typeset.swift` を実行します。ヒラギノ明朝と Baskerville を使って

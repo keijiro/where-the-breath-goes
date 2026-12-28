@@ -6,6 +6,7 @@ HLSLINCLUDE
 
 sampler2D _From, _To, _Lettering;
 float4 _FromRect, _ToRect;
+float2 _Mist;
 float _Mix, _Seconds, _Snow, _Night, _Veil;
 
 void VertPainting(float4 position : POSITION, float2 uv : TEXCOORD0,
@@ -48,38 +49,42 @@ float Snow(float2 p, float density, float speed, float radius, float focus)
     return alpha * (.59 + .31 * sin(15 * seed.y + t * (.51 + seed.x)));
 }
 
-float Glints(float2 p)
+float3 Painting(sampler2D plate, float2 uv, float mist)
 {
-    float2 grid = p * 4.7;
-    float3 seed = Hash(floor(grid));
-    float2 d = abs(frac(grid) - .5 - .68 * (seed.xy - .5));
-    float phase = frac(_Seconds * (.084 + .061 * seed.x) + seed.z);
-    float flash = smoothstep(.78, 1, 1 - abs(phase * 2 - 1));
-    float crossLight = max(0, 1 - (d.x + d.y * .68 + 95 * d.x * d.y) * 19);
-    return flash * (crossLight + .15 * exp2(-dot(d, d) * 245));
+    float3 color = tex2D(plate, uv).rgb;
+    if (mist <= 0) return color;
+
+    // Let each bank of mist follow its own shoreline even as two
+    // different horizons overlap. Keep the dark foreground branches clear.
+    float2 p = uv * float2(6, 31);
+    float drift = Wash(p - float2(.12, .028) * _Seconds);
+    float wisp = Wash(p * 2.3 - float2(.34, .09) * _Seconds);
+    float height = uv.y - mist + .046 * (drift - .5);
+    float bank = 1 - smoothstep(0, .085, abs(height));
+    float alpha = bank * (.18 * drift + .09 * wisp) * smoothstep(.06, .43, color.b);
+    return lerp(color, float3(.97, .95, 1), alpha);
 }
 
 float4 FragPainting(float4 position : SV_Position, float2 uv : TEXCOORD0) : SV_Target
 {
     float2 p = uv * float2(16.0 / 9, 1);
     float3 paper = float3(1, .971, .946);
-    float3 color = tex2D(_From, uv * _FromRect.xy + _FromRect.zw).rgb;
+    float3 color = Painting(_From, uv * _FromRect.xy + _FromRect.zw, _Mist.x);
     if (_Mix > 0)
     {
-        // A slightly uneven wet edge breaks up the overlap between faces.
+        // Break up the edge of the incoming wash as it spreads over the paper.
         float grain = Wash(p * 3) * .64 + Wash(p * 13) * .25 + Wash(p * 47) * .11;
         float blend = smoothstep(0, 1, _Mix + (grain - .5) * 2.1 * _Mix * (1 - _Mix));
-        float3 next = tex2D(_To, uv * _ToRect.xy + _ToRect.zw).rgb;
+        float3 next = Painting(_To, uv * _ToRect.xy + _ToRect.zw, _Mist.y);
         color = lerp(color, next, blend);
         color = lerp(color, paper, blend * (1 - blend) * lerp(.46, .12, _Night));
     }
 
-    // A soft patch of warmth travels over the painted bulbs and reflected
-    // light. Keep the blue washes cool even at the peak of the pulse.
-    float light = .5 + .5 * sin(p.x * 9 + p.y * 3 + _Seconds * 1.1);
-    float amber = smoothstep(.03, .27, color.r - color.b) * smoothstep(.38, .90, color.g);
-    color += amber * light * float3(.15, .12, .064);
-    color += Glints(p) * float3(1, .81, .53) * _Snow;
+    // Pick up the green of the aurora and its reflection together.
+    // The paper and the surrounding deep blues stay at rest.
+    float aurora = smoothstep(.04, .26, color.g - color.r) * _Night;
+    float light = sin(13 * p.x - .58 * _Seconds + 1.7 * sin(4 * p.x + .31 * _Seconds));
+    color += color * aurora * light * .19;
     float snow = Snow(p, 13, .017, .036, .31) * .83
                + Snow(p, 7.2, .043, .038, .44)
                + Snow(p, 3.4, .071, .057, 0) * .52
