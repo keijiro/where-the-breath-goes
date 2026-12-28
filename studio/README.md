@@ -1,10 +1,11 @@
-# Agentic Music Studio
+# 息のゆくえ — 楽曲
 
 「息のゆくえ」(Where the Breath Goes) を譜面からレンダリングする環境です。
 作曲・プロデュースは Claude Opus 5.6、主旋律とハモリは **VOICEVOX:四国めたん**。
-`claude-music` からこの曲と制作ツールを移植し、楽器の発音に
+制作ツールには [agentic-music-studio](https://github.com/keijiro/agentic-music-studio) を使い、`pyproject.toml` でコミットを固定しています。
+楽器の発音には、このツールを通して
 [SpessaSynth Core](https://github.com/spessasus/spessasynth_core) 4.4.16 の GS モードと
-[GeneralUser GS](https://www.schristiancollins.com/generaluser) 2.0.3 を使っています。
+[GeneralUser GS](https://www.schristiancollins.com/generaluser) 2.0.3 を使います。
 
 ## レンダリング
 
@@ -43,13 +44,13 @@ snare = s.part("snare", (128, 8), drum=True)        # Room
 メロディー楽器は CC0 でバンクを選択してからプログラムチェンジを送ります。
 128 は SoundFont のドラムバンクを表す値です。ドラムは MIDI チャンネル 10 のプログラムチェンジでキットを選びます。
 
-`studio/spessa.mjs` は各ステムの先頭で GS リセットを行い、実際に選択されたプリセットを照合します。
+レンダラーは各ステムの先頭で GS リセットを行い、実際に選択されたプリセットを照合します。
 未収録のバンクで別の音色が選ばれた場合はエラーになります。内蔵エフェクトは無効にし、残響やコーラスは
-`studio/mix.py` で処理します。逆再生シンバルはこの音源でピークが 2 ms 早くなるため、ミックス時に補正しています。
+agentic-music-studio の `mix.py` で処理します。逆再生シンバルはこの音源でピークが 2 ms 早くなるため、ミックス時に補正しています。
 
 ```sh
 # 全プリセットの一覧。末尾に guitar などを付けると名前で絞り込めます。
-.venv/bin/python -m studio.sf2 soundfonts/GeneralUser-GS.sf2
+.venv/bin/python -m studio.sf2
 # 使用する旋律楽器の音程とアタックを測定
 .venv/bin/python -m studio.audition songs/where_breath_goes
 # 譜面の検査とピアノロールの生成
@@ -88,23 +89,15 @@ snare = s.part("snare", (128, 8), drum=True)        # Room
 
 ## セットアップ
 
-Apple Silicon の macOS 用です。動作確認には Node.js 26、npm、uv、Python 3.15、FFmpeg (libmp3lame 付き) を使用しました。
-依存関係は `package-lock.json` と `uv.lock` に固定しています。
+Apple Silicon の macOS 用です。動作確認には Node.js 26、uv、Python 3.15、FFmpeg (libmp3lame 付き) を使用しました。
+依存関係は `uv.lock` に固定しています。
 
 ```sh
-npm ci --ignore-scripts
 uv sync --locked
 ```
 
-音源データは Git 管理外です。既存の制作環境から `soundfonts/GeneralUser-GS.sf2` と
-`voicevox/` を同じ相対パスにコピーするか、以下の手順で用意します。実行時に元プロジェクトは参照しません。
-
-1. [GeneralUser GS](https://www.schristiancollins.com/generaluser) 2.0.3 を入手し、`soundfonts/GeneralUser-GS.sf2` に配置します。[ライセンス](soundfonts/GeneralUser-GS-LICENSE.txt)も参照してください。
-2. [VOICEVOX CORE 0.17.2](https://github.com/VOICEVOX/voicevox_core/releases/tag/0.17.2) の `download-osx-arm64` を使い、利用規約を確認して以下を実行します。
-
-```sh
-./download-osx-arm64 --only models onnxruntime dict --models-version 0.17.1 --models-pattern s0.vvm -o voicevox
-```
-
-歌唱指導用スタイル 6000 を含む VVM 0.17.1 の `voicevox/models/vvms/s0.vvm` を使います。
+GeneralUser GS と VOICEVOX は、[agentic-music-studio のセットアップ](https://github.com/keijiro/agentic-music-studio#セットアップ)に従って
+`~/.local/share/agentic-music-studio/` に用意します。この `studio/` に `soundfonts/GeneralUser-GS.sf2` や `voicevox/` があれば、そちらを優先します。
 この曲のビルドでは VOICEVOX が見つからなければ停止します。
+
+制作ツールを更新するときは、`pyproject.toml` の `rev` を変えて `uv lock` を実行し、書き出した音を確かめてから一緒にコミットしてください。
